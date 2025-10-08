@@ -110,10 +110,21 @@
 									"pm.environment.set(\"contactId\", jsonData._id);\r",
 									"pm.test(\"Status code is 201\", function () {\r",
 									"    pm.response.to.have.status(201);\r",
-									"});"
+									"});\r",
+									"\r",
+									"\r",
+									"// Add delay before next request\r",
+									"setTimeout(function() {}, 2000); // 2 second delay"
 								],
 								"type": "text/javascript",
 								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"packages": {},
+								"type": "text/javascript"
 							}
 						}
 					],
@@ -155,6 +166,64 @@
 					"response": []
 				},
 				{
+					"name": "GetContact",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Correct contact is returned\", function () {\r",
+									"    pm.expect(pm.response.text()).to.include(\"jdoe@fake.com\");\r",
+									"});\r",
+									"    var jsonData = pm.response.json();\r",
+									"pm.test(\"Correct first name is returned\", function () {\r",
+									"    pm.expect(jsonData.firstName).to.eql(environment.firstName);\r",
+									"});\r",
+									"pm.test(\"Correct last name is returned\", function () {\r",
+									"    pm.expect(jsonData.lastName).to.eql(environment.lastName);\r",
+									"});\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"// Add delay before next request\r",
+									"setTimeout(function() {}, 2000); // 2 second delay"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
+							"protocol": "https",
+							"host": [
+								"thinking-tester-contact-list",
+								"herokuapp",
+								"com"
+							],
+							"path": [
+								"contacts",
+								"{{contactId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "UpdateContact",
 					"event": [
 						{
@@ -162,13 +231,30 @@
 							"script": {
 								"exec": [
 									"var jsonData = pm.response.json();\r",
-									"pm.test(\"Correct first name is returned\", function () {\r",
-									"    pm.expect(jsonData.birthdate).to.eql(environment.birthdate);\r",
+									"// Test that birthdate matches the environment variable\r",
+									"pm.test(\"Updated Contact city matches the environment variable\", function () {\r",
+									"    pm.expect(jsonData.city).to.eql(environment.updatedTown);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
 									"});\r",
 									""
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"updatedDateOfBirth\", \"variable_value\");"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -187,7 +273,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"Carol\",\r\n    \"lastName\": \"Katey\",\r\n    \"birthdate\": \"1980-01-01\",\r\n    \"email\": \"jdoe@fake.com\",\r\n    \"phone\": \"8005555555\",\r\n    \"street1\": \"1 Main St.\",\r\n    \"street2\": \"Apartment A\",\r\n    \"city\": \"Anytown\",\r\n    \"stateProvince\": \"KS\",\r\n    \"postalCode\": \"12345\",\r\n    \"country\": \"USA\"\r\n}",
+							"raw": "{\r\n    \"firstName\": \"Carol\",\r\n    \"lastName\": \"Katey\",\r\n    \"birthdate\": \"1970-01-01\",\r\n    \"email\": \"jdoe@fake.com\",\r\n    \"phone\": \"8005555555\",\r\n    \"street1\": \"1 Main St.\",\r\n    \"street2\": \"Apartment A\",\r\n    \"city\": \"{{updatedTown}}\",\r\n    \"stateProvince\": \"KS\",\r\n    \"postalCode\": \"12345\",\r\n    \"country\": \"USA\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -220,7 +306,10 @@
 									"var jsonData = pm.response.json();\r",
 									"pm.test(\"Correct first name is returned\", function () {\r",
 									"    pm.expect(jsonData.firstName).to.eql(environment.updatedFirstName);\r",
-									"});"
+									"});\r",
+									"\r",
+									"// Add delay before next request\r",
+									"setTimeout(function() {}, 2000); // 2 second delay"
 								],
 								"type": "text/javascript",
 								"packages": {}
@@ -266,59 +355,35 @@
 					"response": []
 				},
 				{
-					"name": "GetContact",
+					"name": "DeleteContact",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Correct contact is returned\", function () {\r",
-									"    pm.expect(pm.response.text()).to.include(\"jdoe@fake.com\");\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
 									"});\r",
-									"    var jsonData = pm.response.json();\r",
-									"pm.test(\"Correct first name is returned\", function () {\r",
-									"    pm.expect(jsonData.firstName).to.eql(environment.firstName);\r",
-									"});\r",
-									"pm.test(\"Correct last name is returned\", function () {\r",
-									"    pm.expect(jsonData.lastName).to.eql(environment.lastName);\r",
-									"});"
+									"// Add delay before next request\r",
+									"setTimeout(function () { }, 2000); // 2 second delay"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
-							"protocol": "https",
-							"host": [
-								"thinking-tester-contact-list",
-								"herokuapp",
-								"com"
-							],
-							"path": [
-								"contacts",
-								"{{contactId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "DeleteContact",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -353,6 +418,53 @@
 		{
 			"name": "Negative Tests",
 			"item": [
+				{
+					"name": "GetContact-NotFound",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify status code for GET request for non-existing contact\r",
+									"pm.test(\"Status code is 404\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODA2ZmZjM2Y1MzU5OTAwMTU0MTQzYmYiLCJpYXQiOjE3NDUyODk3ODl9.RoJ0K0_jj7j66HENt8rFVBg0cnoETmFdTrm5HkThYdM",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
+							"protocol": "https",
+							"host": [
+								"thinking-tester-contact-list",
+								"herokuapp",
+								"com"
+							],
+							"path": [
+								"contacts",
+								"{{contactId}}"
+							]
+						}
+					},
+					"response": []
+				},
 				{
 					"name": "Setup-AddContact",
 					"event": [
@@ -415,12 +527,14 @@
 							"listen": "test",
 							"script": {
 								"exec": [
+									"//Verify alert message without passing Auth token\r",
 									"pm.test(\"Status code is 401\", function () {\r",
 									"    pm.response.to.have.status(401);\r",
 									"});"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -453,63 +567,25 @@
 					"response": []
 				},
 				{
-					"name": "GetContact-NotFound",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {\r",
-									"    pm.response.to.have.status(404);\r",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODA2ZmZjM2Y1MzU5OTAwMTU0MTQzYmYiLCJpYXQiOjE3NDUyODk3ODl9.RoJ0K0_jj7j66HENt8rFVBg0cnoETmFdTrm5HkThYdM",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/6807002daf35f60015ed41aa",
-							"protocol": "https",
-							"host": [
-								"thinking-tester-contact-list",
-								"herokuapp",
-								"com"
-							],
-							"path": [
-								"contacts",
-								"6807002daf35f60015ed41aa"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "AddContact-MissingReqdField",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
+									"//Verify that the response body contains the correct error message for missing first name.\r",
 									"pm.test(\"Missing first name error message is returned\", function () {\r",
 									"    pm.expect(pm.response.text()).to.include(\"`firstName` is required\");\r",
+									"});\r",
+									"\r",
+									"//Verify status code is 400\r",
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
 									"});"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -557,12 +633,19 @@
 							"listen": "test",
 							"script": {
 								"exec": [
+									"//Verify status code is 400\r",
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"//Verify error message for invalid birth date\r",
 									"pm.test(\"Invalid BirthDate error message is returned\", function () {\r",
 									"    pm.expect(pm.response.text()).to.include(\"Birthdate is invalid\");\r",
 									"});"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -605,6 +688,30 @@
 				},
 				{
 					"name": "AddContact-LastNmTollLong",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify status code is 400\r",
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"//Verify validation error message\r",
+									"const longLastName = pm.environment.get(\"longLastName\");\r",
+									"pm.test(\"Error message format is correct\", function () {\r",
+									"    const expectedMessage = `Path \\`lastName\\` (\\`${longLastName}\\`) is longer than the maximum allowed length (20).`;\r",
+									"        pm.expect(pm.response.text()).to.include(expectedMessage);    \r",
+									"\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -620,7 +727,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"John\",\r\n    \"lastName\": \"Doedoedoedoedoedoedoe\",\r\n    \"birthdate\": \"1970-01-01\",\r\n    \"email\": \"jdoe@fake.com\",\r\n    \"phone\": \"8005555555\",\r\n    \"street1\": \"1 Main St.\",\r\n    \"street2\": \"Apartment A\",\r\n    \"city\": \"Anytown\",\r\n    \"stateProvince\": \"KS\",\r\n    \"postalCode\": \"12345\",\r\n    \"country\": \"USA\"\r\n}",
+							"raw": "{\r\n    \"firstName\": \"John\",\r\n    \"lastName\": \"{{longLastName}}\",\r\n    \"birthdate\": \"1970-01-01\",\r\n    \"email\": \"jdoe@fake.com\",\r\n    \"phone\": \"8005555555\",\r\n    \"street1\": \"1 Main St.\",\r\n    \"street2\": \"Apartment A\",\r\n    \"city\": \"Anytown\",\r\n    \"stateProvince\": \"KS\",\r\n    \"postalCode\": \"12345\",\r\n    \"country\": \"USA\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -644,6 +751,27 @@
 				},
 				{
 					"name": "UpdateContact-InvalidEmail",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify status code is 400\r",
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"//Verify response body contains the correct error message for invalid email\r",
+									"pm.test(\"Missing first name error message is returned\", function () {\r",
+									"    pm.expect(pm.response.text()).to.include(\"Email is invalid\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -667,7 +795,7 @@
 							}
 						},
 						"url": {
-							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/6807f6c7af35f60015ed57be",
+							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
 							"protocol": "https",
 							"host": [
 								"thinking-tester-contact-list",
@@ -676,7 +804,68 @@
 							],
 							"path": [
 								"contacts",
-								"6807f6c7af35f60015ed57be"
+								"{{contactId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateContactInavlidName",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify that the response body contains the correct error message for missing first name.\r",
+									"pm.test(\"Missing first name error message is returned\", function () {\r",
+									"    pm.expect(pm.response.text()).to.include(\"`firstName` is required\");\r",
+									"});\r",
+									"\r",
+									"//Verify status code is 400\r",
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"firstName\": \"\"\r\n   \r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
+							"protocol": "https",
+							"host": [
+								"thinking-tester-contact-list",
+								"herokuapp",
+								"com"
+							],
+							"path": [
+								"contacts",
+								"{{contactId}}"
 							]
 						}
 					},
@@ -684,6 +873,25 @@
 				},
 				{
 					"name": "CleanUpDeleteContact",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify status code is 200 \r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Add delay before next request\r",
+									"setTimeout(function() {}, 2000); // 2 second delay"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -714,29 +922,36 @@
 					"response": []
 				},
 				{
-					"name": "UpdateContactInavlidName",
+					"name": "DeleteContact-NotFound",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//Verify status code is 404 when contact is not found\r",
+									"pm.test(\"Status code is 404\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{token}}",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODA2ZmZjM2Y1MzU5OTAwMTU0MTQzYmYiLCJpYXQiOjE3NDUyODk3ODl9.RoJ0K0_jj7j66HENt8rFVBg0cnoETmFdTrm5HkThYdM",
 									"type": "string"
 								}
 							]
 						},
-						"method": "PATCH",
+						"method": "DELETE",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"firstName\": \"\"\r\n   \r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
 							"raw": "https://thinking-tester-contact-list.herokuapp.com/contacts/{{contactId}}",
 							"protocol": "https",
